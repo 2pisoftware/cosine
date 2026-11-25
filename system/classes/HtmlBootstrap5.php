@@ -156,7 +156,7 @@ HTML;
             }
 
             if (!empty($title) && "static" !== $type && "hidden" !== $type) {
-                $buffer .= "<label class='col-12'>$title";
+                $buffer .= "<label class='col-12'>$title</label>";
             }
 
             switch ($type) {
@@ -164,7 +164,7 @@ HTML;
                 case "password":
                     $size = !empty($field[4]) ? $field[4] : '';
                     $required = !empty($field[5]) ? $field[5] : '';
-                    $buffer .= '<input' . $readonly . ' style="width:100%;" type="' . $type . '" name="' . $name . '" value="' . $value . '" size="' . $size . '" id="' . $name . '"  ' . $required . '/>';
+                    $buffer .= '<input class="form-control" ' . $readonly . ' style="width:100%;" type="' . $type . '" name="' . $name . '" value="' . $value . '" size="' . $size . '" id="' . $name . '"  ' . $required . '/>';
                     break;
                 case "autocomplete":
                     $options = !empty($field[4]) ? $field[4] : '';
@@ -204,7 +204,7 @@ HTML;
                 case "select":
                     $items = !empty($field[4]) ? $field[4] : '';
                     $default = !empty($field[5]) ? ($field[5] == "null" ? '' : $field[5]) : "-- Select --";
-                    $class = !empty($field[6]) ? $field[6] : '';
+                    $class = (!empty($field[6]) ? $field[6] : '') . ' form-select';
                     $required = !empty($field[7]) ? $field[7] : '';
                     if ($readonly == "") {
                         $buffer .= new \Html\Form\Select([
@@ -249,9 +249,9 @@ HTML;
                     $buffer .= HtmlBootstrap5::multiFileUpload($name);
                     break;
             }
-            if (!empty($title) && "static" !== $type && "hidden" !== $type) {
-                $buffer .= "</label>";
-            }
+            // if (!empty($title) && "static" !== $type && "hidden" !== $type) {
+            //     $buffer .= "</label>";
+            // }
             $buffer .= "</div></div>";
         }
 

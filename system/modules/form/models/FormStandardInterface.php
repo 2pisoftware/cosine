@@ -118,7 +118,6 @@ class FormStandardInterface extends FormFieldInterface
                 return [["Object", "text", "object_type"], ["Filter", "text", "object_filter"], ["Options", "text", "options"]];
             case "select":
                 return VueComponentRegister::getComponent('metadata-select');
-                // return [["Object", "text", "object_type"],["Filter", "text", "object_filter"],["Options", "text", "options"]];
             default:
                 return null;
         }

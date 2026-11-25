@@ -13,6 +13,7 @@ function edit_GET(Web $w)
     $w->ctx('title', (!empty($_form_field_object->id) ? 'Edit' : 'Create') . ' form field');
     $w->ctx("form_id", $form_id ?: $_form_field_object->form_id);
     $w->ctx("field", $_form_field_object);
+    $w->ctx("redirect_url", Request::string("redirect_url") ?: "/form/show/" . ($form_id ?: $_form_field_object->form_id));
 }
 
 function edit_POST(Web $w)
@@ -59,5 +60,6 @@ function edit_POST(Web $w)
         }
     }
 
-    $w->msg("Form " . ($field_id ? 'updated' : 'created'), "/form/show/" . $_form_field_object->form_id);
+    // redirect_url comes in the query string, not the body, so the metadata loop above never saves it
+    $w->msg("Form " . ($field_id ? 'updated' : 'created'), Request::string("redirect_url") ?: "/form/show/" . $_form_field_object->form_id);
 }

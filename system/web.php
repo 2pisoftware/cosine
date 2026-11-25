@@ -1563,7 +1563,7 @@ class Web
      */
     public function partial($name, $params = null, $module = null, $method = "ALL")
     {
-        if ($module === null) {
+        if ($module == null) {
             $module = $this->_module;
         }
 

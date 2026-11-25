@@ -101,7 +101,6 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
                 return HtmlBootstrap5::box('/form-field/manage_subform/' . $form_value->id . '?display_only=1', 'View ' . $field->name, true, false, null, null, null, null, 'block-link') .
                     HtmlBootstrap5::b('/form-field/manage_subform/' . $form_value->id, 'Manage ' . $field->name, null, null, true);
 
-                break;
             case "boolean":
                 return $form_value->value == 1 ? "Yes" : ($form_value->value !== null ? "No" : "");
             case "multivalue":
@@ -119,8 +118,6 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
             default:
                 return $form_value->value;
         }
-
-        return $form_value->value;
     }
 
     /**
@@ -166,7 +163,5 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
             default:
                 return $form_value->value;
         }
-
-        return $form_value->value;
     }
 }

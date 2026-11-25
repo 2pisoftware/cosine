@@ -92,6 +92,42 @@ class FormService extends DbService
     }
 
     /**
+     * Build the multiColForm() structure for previewing a form. Each subform field
+     * adds a section showing its linked form's fields, nested subforms included.
+     *
+     * @param Form $form
+     * @param array $visited_form_ids ids of forms already shown, to stop subform cycles
+     * @return array
+     */
+    public function buildPreviewForm(Form $form, array $visited_form_ids = [])
+    {
+        $visited_form_ids[] = $form->id;
+        $sections = $this->buildForm(new FormInstance($this->w), $form);
+
+        foreach ($form->getFields() ?: [] as $field) {
+            if ($field->type !== 'subform') {
+                continue;
+            }
+
+            $metadata = $field->findMetadataByKey('associated_form');
+            if (empty($metadata->meta_value) || in_array($metadata->meta_value, $visited_form_ids)) {
+                continue;
+            }
+
+            $subform = $this->getForm($metadata->meta_value);
+            if (empty($subform->id)) {
+                continue;
+            }
+
+            foreach ($this->buildPreviewForm($subform, $visited_form_ids) as $title => $rows) {
+                $sections[StringSanitiser::sanitise($field->name) . ' (subform): ' . $title] = $rows;
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
      * get form mappings for form id.
      *
      * @return array

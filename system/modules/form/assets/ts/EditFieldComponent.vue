@@ -1,10 +1,10 @@
 <script setup>
-    import { defineProps, onMounted, ref, watchEffect } from 'vue';
+    import { defineProps, onMounted, ref, watch } from 'vue';
     import MetadataSelect from './MetadataSelect.vue';
     import MetadataSubform from './MetadataSubform.vue';
 
     // props
-    const props = defineProps(['formId', 'fieldId', 'field', 'title', 'types', 'metadata', 'form_list']);
+    const props = defineProps(['formId', 'fieldId', 'field', 'title', 'types', 'metadata', 'form_list', 'redirectUrl']);
     
     // data
     const should_update_technical_name = ref(false);
@@ -20,12 +20,14 @@
     console.log("Field", field)
     const types = ref(JSON.parse(props.types));
     const metadata = ref(JSON.parse(props.metadata));
-    const form_list = ref(JSON.parse(props.form_list));
+
+    const forms_list_data = document.getElementById("forms_list_data");
+    const form_list = ref(JSON.parse(forms_list_data.innerText));
 
     let vue_metadata_components = ['subform', 'select', 'autocomplete'];
 
     // watch
-    watchEffect(selected_type, () => getMetadataForm());
+    watch(selected_type, () => getMetadataForm());
 
     // computed
     const metadata_form_html = () => {
@@ -70,7 +72,7 @@
 </script>
 <template>
     <h3 class="pt-2 px-2" v-html="props.title"></h3>
-    <form :id="'form_field_edit_' + props.fieldId" class="px-2 pb-2" :action="'/form-field/edit/' + props.fieldId + '?form_id=' + props.formId" method="POST">
+    <form :id="'form_field_edit_' + props.fieldId" class="px-2 pb-2" :action="'/form-field/edit/' + props.fieldId + '?form_id=' + props.formId + (props.redirectUrl ? '&redirect_url=' + encodeURIComponent(props.redirectUrl) : '')" method="POST">
         <label class="mt-2" for="name">Name</label>
         <input id="name" name="name" type="text" class="form-control" v-model="field_name" v-on:keyup="updateTechnicalName()" />
         <label class="d-block mt-2" for="technical_name">Key <small class="d-inline">must be unique to the form</small></label>

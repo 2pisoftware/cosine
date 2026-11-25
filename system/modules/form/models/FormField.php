@@ -132,7 +132,17 @@ class FormField extends DbObject
         $additional_details = '';
         if (!empty($metadata)) {
             foreach ($metadata as $meta) {
-                $additional_details .= ucwords(str_replace("_", " ", $meta->meta_key)) . ": " . (is_array($meta->meta_value) ? json_encode($meta->meta_value) : $meta->meta_value) . ($meta !== end($metadata) ? ', ' : '');
+                $value = is_array($meta->meta_value) ? json_encode($meta->meta_value) : $meta->meta_value;
+
+                // Subforms store the associated form's id; show its title instead
+                if ($meta->meta_key === 'associated_form' && !empty($value)) {
+                    $associated_form = FormService::getInstance($this->w)->getForm($value);
+                    if (!empty($associated_form->id)) {
+                        $value = $associated_form->title;
+                    }
+                }
+
+                $additional_details .= ucwords(str_replace("_", " ", $meta->meta_key)) . ": " . $value . ($meta !== end($metadata) ? ', ' : '');
             }
         }
         return StringSanitiser::sanitise($additional_details);
