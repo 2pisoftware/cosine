@@ -674,7 +674,7 @@ class DbObject extends DbService
                     $this->dt_created = time();
                 }
 
-                if (in_array("creator_id", $columns) && AuthService::getInstance($this->w)->loggedIn() && !isset($this->creator_id)) {
+                if (in_array("creator_id", $columns) && AuthService::getInstance($this->w)->user() && !isset($this->creator_id)) {
                     $this->creator_id = AuthService::getInstance($this->w)->user()->id;
                 }
 
@@ -682,7 +682,7 @@ class DbObject extends DbService
                     $this->dt_modified = time();
                 }
 
-                if (in_array("modifier_id", $columns) && AuthService::getInstance($this->w)->loggedIn() && !isset($this->modifier_id)) {
+                if (in_array("modifier_id", $columns) && AuthService::getInstance($this->w)->user() && !isset($this->modifier_id)) {
                     $this->modifier_id = AuthService::getInstance($this->w)->user()->id;
                 }
             }
