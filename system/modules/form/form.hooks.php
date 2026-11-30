@@ -148,3 +148,17 @@ function form_core_dbobject_after_update_FormValue(Web $w, FormValue $form_value
         }
     }
 }
+
+function form_tag_suggested_tags_FormInstance(Web $w, FormInstance $instance)
+{
+    // Get form instance tags and sibling tags
+    $linked_instances = FormService::getInstance($w)->getFormInstancesForFormAndObject($instance->getForm(), $instance->getLinkedObject());
+    $linked_tags = [];
+    foreach ($linked_instances ?? [] as $linked_instance) {
+        $linked_object_tags = TagService::getInstance($w)->getTagsByObject($linked_instance);
+        foreach ($linked_object_tags as $linked_tag) {
+            $linked_tags[$linked_tag->id] = $linked_tag;
+        }
+    }
+    return $linked_tags; // FormService::getInstance($w)->getTagsForForm($instance->getForm());
+}

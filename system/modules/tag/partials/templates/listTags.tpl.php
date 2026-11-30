@@ -1,5 +1,5 @@
 <?php if (AuthService::getInstance($w)->user()->hasRole('tag_user') && $object->canView(AuthService::getInstance($w)->user())) : ?>
-    <div class="tags-container" data-tag-id="<?php echo $tag_obj_id ?>" data-modal-target="/tag/changeTags/<?php echo get_class($object); ?>/<?php echo $object->id; ?>">
+    <div class="tags-container" data-tag-id="<?php echo $tag_obj_id ?>" data-modal-target="/tag/changeTags/<?php echo get_class($object); ?>/<?php echo $object->id; ?>?show_all_tags=<?php echo intval($show_all_tags); ?>">
         <div class="loader d-none"></div>
         <div id="tags_<?php echo $tag_obj_id ?>" class="shown_tags">
             <?php

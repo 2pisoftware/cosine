@@ -124,7 +124,7 @@ class FormInstance extends DbObject
         if (!empty($form_fields)) {
             foreach ($form_fields as $field) {
                 if (!empty($formValueCollated[$field->id])) {
-                    $table_row .= "<td class='form_instance_" . $this->id . "'>" . StringSanitiser::sanitise($formValueCollated[$field->id]->getMaskedValue()) . "</td>";
+                    $table_row .= "<td class='form_instance_" . $this->id . "'>" . $formValueCollated[$field->id]->getMaskedValue() . "</td>";
                 } else {
                     $table_row .= "<td>&nbsp;</td>";
                 }
@@ -171,6 +171,12 @@ class FormInstance extends DbObject
         }
         
         return [StringSanitiser::sanitise($form->title) => $form_structure];
+    }
+
+    #[Override]
+    public function getSelectOptionTitle()
+    {
+        return $this->getForm()->title;
     }
 
     public function delete($force = false)

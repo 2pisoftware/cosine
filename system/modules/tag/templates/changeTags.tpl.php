@@ -1,10 +1,7 @@
 <div>
-    <h3 class="text-center">Tags for <span><?php echo $object_class; ?>: <?php echo $object->getSelectOptionTitle(); ?>
-        </span></h3>
-
-        <label for="<?php echo 'display_tags_' . $object_class . '_' . $id?>" class="form-label">Add tags</label>
+    <h3 class="text-center">Tags for <span><?php echo $object_class; ?>: <?php echo $object->getSelectOptionTitle(); ?></span></h3>
+    <label for="<?php echo 'display_tags_' . $object_class . '_' . $id; ?>" class="form-label">Add tags</label>
     <?php
-    
     echo new Html\Form\Html5Autocomplete([
         'id' => 'display_tags_' . $object_class . '_' . $id,
         "placeholder" => "Add tags...",
@@ -40,7 +37,6 @@
     ]);
     ?>
 </div>
-
 <style>
     #cmfive-modal .ts-control {
         padding: 10px;

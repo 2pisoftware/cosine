@@ -4,16 +4,12 @@
         $page = 1;
         $pagesize = 50;
         echo $display_only !== true ? HtmlBootstrap5::box(
-            href: "/form-instance/edit?form_id=" . $form->id . "&redirect_url=" . $redirect_url . "&object_class=" . get_class($object) . "&object_id=" . $object->id,
+            href: "/form-instance/edit?form_id=" . $form->id . "&object_class=" . get_class($object) . "&object_id=" . $object->id . "&redirect_url=" . $redirect_url,
             title: "Add new " . StringSanitiser::sanitise($form->title),
             button: true,
-            class: "btn btn-sm btn-primary"
+            class: "btn btn-primary"
         ) : '';
 
-        // $headers = $form->getTableHeadersAsArray();
-        // if ($display_only !== true) {
-        //     array_push($headers, "Actions");
-        // }
         $headers = $form->getTableHeaders();
         if ($display_only !== true) {
             $headers .= "<td>Actions</td>";
@@ -25,18 +21,20 @@
             array_push(
                 $instances,
                 "<tr>" . $instance->getTableRow() . (!$display_only ? '<td class="p-1">' .
-                    HtmlBootstrap5::box(
-                        href: "/form-instance/edit/" . $instance->id . "?form_id=" . $form->id . "&redirect_url=" . $redirect_url . "&object_class=" . get_class($object) . "&object_id=" . $object->id,
-                        title: "Edit",
-                        button: true,
-                        class: "btn btn-sm btn-secondary"
-                    ) .
-                    HtmlBootstrap5::b(
-                        href: "/form-instance/delete/" . $instance->id . "?redirect_url=" . $redirect_url,
-                        title: "Delete",
-                        confirm: "Are you sure you want to delete this item?",
-                        class: 'btn btn-sm btn-error'
-                    ) .
+                    HtmlBootstrap5::buttonGroup(
+                        HtmlBootstrap5::box(
+                            href: "/form-instance/edit/" . $instance->id . "?form_id=" . $form->id . "&object_class=" . get_class($object) . "&object_id=" . $object->id . "&redirect_url=" . urlencode($redirect_url),
+                            title: "Edit",
+                            button: true,
+                            class: "btn btn-sm btn-secondary"
+                        ) .
+                        HtmlBootstrap5::b(
+                            href: "/form-instance/delete/" . $instance->id . "?redirect_url=" . urlencode($redirect_url),
+                            title: "Delete",
+                            confirm: "Are you sure you want to delete this item?",
+                            class: 'btn btn-sm btn-error'
+                        )
+                     ) .
                     '</td>' : '') . "</tr>"
             );
         }

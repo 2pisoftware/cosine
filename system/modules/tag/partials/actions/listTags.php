@@ -10,7 +10,8 @@ function listTags(\Web $w, $params = [])
     }
 
     \CmfiveStyleComponentRegister::registerComponent("tag-css", (new \CmfiveStyleComponent("/system/modules/tag/assets/css/style.css", ['weight' => 290])));
-
+    
+    $w->ctx('show_all_tags', array_key_exists('show_all_tags', $params) ? !!$params['show_all_tags'] : true);
     $w->ctx('object', $params['object']);
 
     // Filter tags into a displayable group and a group that only shows on hover
@@ -31,7 +32,5 @@ function listTags(\Web $w, $params = [])
     }
 
     $w->ctx('tags', $filtered_tags);
-
-    $object = $params["object"];
-    $w->ctx("tag_obj_id", get_class($object) . "_" . $object->id);
+    $w->ctx("tag_obj_id", get_class($params["object"]) . "_" . $params["object"]->id);
 }
