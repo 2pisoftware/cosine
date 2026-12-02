@@ -91,7 +91,6 @@ class Html
             }
 
             // End content
-
             $buffer .= '</div></dd>';
         }
         $buffer .= "</dl>";

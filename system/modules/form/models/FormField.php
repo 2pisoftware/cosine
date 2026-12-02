@@ -170,7 +170,7 @@ class FormField extends DbObject
     /**
      * Build an array describing the form fields that can be used in
      * Html:multiColForm() containing the label, the type and the field name.
-     * @return array[]  [$title,$type,$field]
+     * @return array|\Html\Form\FormElement|null
      */
     public function getFormRow()
     {
@@ -179,24 +179,38 @@ class FormField extends DbObject
         }
 
         $interface = $this->interface_class;
-        $row = [StringSanitiser::sanitise($this->name), $interface::formType($this->type), StringSanitiser::sanitise($this->technical_name), ""];
-        $metaData = $this->getMetadata();
+        $form_type = $interface::formType($this->type);
+        $form_config = $this->getFormConfig();
 
-        if (is_array($metaData) && count($metaData) > 0) {
-            $metaArray = [];
-            foreach ($metaData as $meta) {
-                $metaArray[$meta->meta_key] = is_string($meta->meta_value) ? $meta->meta_value : $meta->meta_value;
-            }
-
-            $formConfig = $interface::formConfig($this->type, $metaArray, $this->w);
-            if (is_array($formConfig) && count($formConfig) > 0) {
-                foreach ($formConfig as $v) {
-                    $row[] = $v;
-                }
-            }
+        if (class_exists($form_type) && is_a($form_type, Html\Form\FormElement::class, true)) {
+            return new $form_type(array_merge($form_config, [
+                'id|name' => StringSanitiser::sanitise($this->technical_name),
+                'label' => StringSanitiser::sanitise($this->name)
+            ]));
         }
 
-        return $row;
+        return array_merge(
+            [StringSanitiser::sanitise($this->name), $form_type, StringSanitiser::sanitise($this->technical_name), ""],
+            array_values($form_config)
+        );
+    }
+
+    private function getFormConfig(): array
+    {
+        $metaData = $this->getMetadata();
+        if (!is_array($metaData) || count($metaData) === 0) {
+            return [];
+        }
+
+        $metaArray = [];
+        foreach ($metaData as $meta) {
+            $metaArray[$meta->meta_key] = $meta->meta_value;
+        }
+
+        $interface = $this->interface_class;
+        $formConfig = $interface::formConfig($this->type, $metaArray, $this->w);
+
+        return is_array($formConfig) ? $formConfig : [];
     }
 
     /**
@@ -211,6 +225,7 @@ class FormField extends DbObject
         if ($interface::respondsTo($this->type)) {
             return $interface::metadataForm($this->type, $this->w);
         }
+        return [];
     }
 
     /**

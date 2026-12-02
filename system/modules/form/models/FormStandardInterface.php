@@ -66,7 +66,6 @@ class FormStandardInterface extends FormFieldInterface
         if ($type == "autocomplete" || $type == "select") {
             if (!empty($metadata['object_type'])) {
                 try {
-                    $service = new DbService($w);
                     $filter = '';
                     // eg {"login like ?": "%e%"}
                     if (!empty($metadata['object_filter'])) {
@@ -79,7 +78,7 @@ class FormStandardInterface extends FormFieldInterface
                             $filter = $metadata['object_filter'];
                         }
                     }
-                    $options = $service->getObjects($metadata['object_type'], $filter);
+                    $options = FormService::getInstance($w)->getObjects($metadata['object_type'], $filter);
                 } catch (Throwable $e) {
                     //silently fail no options
                 }
@@ -152,11 +151,11 @@ class FormStandardInterface extends FormFieldInterface
             case "select":
                 return static::modifyAutocompleteForDisplay($form_value->value, $metadata, $w);
             case "date":
-                return !empty($form_value->value) ? formatDate($form_value->value, "d/m/Y") : $form_value->value;
+                return !empty($form_value->value) ? formatDate($form_value->value, "d/m/Y") : null;
             case "datetime":
-                return !empty($form_value->value) ? formatDateTime($form_value->value, "d/m/Y H:i:s") : $form_value->value;
+                return !empty($form_value->value) ? formatDateTime($form_value->value, "d/m/Y H:i:s") : null;
             case "time":
-                return !empty($form_value->value) ? formatTime($form_value->value) : $form_value->value;
+                return !empty($form_value->value) ? formatTime($form_value->value) : null;
             default:
                 return StringSanitiser::sanitise($form_value->value);
         }
