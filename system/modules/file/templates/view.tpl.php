@@ -1,5 +1,5 @@
-<h1><?php echo $attachment->title ?></h1>
-<p><?php echo $attachment->description ?></p>
+<h4 class="m-0 p-0"><?php echo $attachment->title ?></h4>
+<p class="m-0 p-0"><?php echo $attachment->description ?></p>
 
 <?php
 if (!empty($owner)) {
@@ -39,10 +39,12 @@ if (!empty($owner)) {
 </div>
 
 <?php if ($attachment->isImage()) : ?>
-    <img
-        class="img-fluid"
-        data-caption="<?php echo $attachment->title; ?>"
-        src="<?php echo $attachment->getThumbnailUrl(); ?>" />
+    <div>
+        <img
+            class="w-auto mw-100 h-auto"
+            data-caption="<?php echo $attachment->title; ?>"
+            src="<?php echo $attachment->getViewUrl(); ?>" />
+    </div>
 <?php elseif ($attachment->isDocument()) :
     echo $attachment->getDocumentEmbedHtml();
 else : ?>

@@ -140,6 +140,7 @@ class Attachment extends DbObject
     public function getThumbnailUrl()
     {
         if ($this->isImage()) {
+            // @todo: atthumb can't resize svgs so they appear broken
             return WEBROOT . "/file/atthumb/" . $this->id;
         }
         return null;
