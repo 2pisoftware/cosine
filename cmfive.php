@@ -86,9 +86,9 @@ $menuMaker = [
         'param' => null
     ],
     [
-        'option' => "Run cleanup",
-        'message' => "Running cleanup",
-        'function' => "cleanup",
+        'option' => "Cleanup PHP user sessions (garbage collection)",
+        'message' => "Cleaning up PHP user sessions (garbage collection)",
+        'function' => "cleanupSessions",
         'param' => null
     ],
 ];
@@ -152,8 +152,14 @@ $cmdMaker = [
     ],
     'cleanup' => [
         [
+            'request' => "sessions",
+            'message' => "Cleaning up PHP user sessions (garbage collection)",
+            'function' => "cleanupSessions",
+            'args' => false
+        ],
+        [
             'request' => "all",
-            'message' => "Running cleanup",
+            'message' => "Running all cleanup tasks",
             'function' => "cleanup",
             'args' => false
         ]
@@ -477,6 +483,13 @@ function revertMigrationBatch()
 
 function cleanup()
 {
+    // Runs every cleanup task. Add new tasks here as they are created.
+    echo "[sessions] Cleaning up PHP user sessions (garbage collection)\n";
+    cleanupSessions();
+}
+
+function cleanupSessions()
+{
     if (!stepOneYieldsWeb()) {
         return false;
     }
@@ -485,7 +498,9 @@ function cleanup()
 
     // Sessions
     try {
-        if (in_array('sessions', $w->db->getAvailableTables())) {
+        if (!in_array('sessions', $w->db->getAvailableTables())) {
+            echo "Skipped: sessions table not found\n";
+        } else {
             $lifetime = Config::get('system.gc_maxlifetime');
             if (empty($lifetime) || !is_numeric($lifetime) || $lifetime < 3600 || $lifetime > 2628000) {
                 $lifetime = ini_get('session.gc_maxlifetime');
