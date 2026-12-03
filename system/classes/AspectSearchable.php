@@ -59,7 +59,7 @@ class AspectSearchable
                 $io->class_name = get_class($this->object);
                 $io->object_id = $this->object->id;
                 $io->dt_created = time();
-                $io->creator_id = (AuthService::getInstance($this->object->w)->loggedIn() ? AuthService::getInstance($this->object->w)->user()->id : 0);
+                $io->creator_id = (AuthService::getInstance($this->object->w)->user()?->id ?? 0);
                 $io->content = $this->object->getIndexContent($ignoreAdditional);
                 $io->insert();
             }
@@ -83,7 +83,7 @@ class AspectSearchable
                 $this->insert($ignoreAdditional);
             } else {
                 $this->_index->dt_modified = time();
-                $this->_index->modifier_id = (AuthService::getInstance($this->_index->w)->loggedIn() ? AuthService::getInstance($this->_index->w)->user()->id : 0);
+                $this->_index->modifier_id = (AuthService::getInstance($this->_index->w)->user()?->id ?? 0);
 
                 $this->_index->content = $this->object->getIndexContent($ignoreAdditional);
 
