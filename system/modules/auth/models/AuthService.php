@@ -362,7 +362,7 @@ class AuthService extends DbService
             
             // if the token is invalid (jwt fails checks, len == 0 or somesuch) then we stop and don't continue
             if (empty($speculativeToken) || empty($hook_results)) {
-                LogService::getInstance($this->w)->error("Key invalid: '" . ($safeViewableToken ?? "!NONE!") . "' was provided");
+                LogService::getInstance($this->w)->error("Key invalid: '" . ($safeViewableToken ?: "!NONE!") . "' was provided");
                 ApiOutputService::getInstance($this->w)->apiRefuseMessage($path . ":[" . $safeViewableToken . "]", "Token not valid");
                 self::$_cache[$key] = false;
                 return false;
