@@ -50,27 +50,38 @@ class TagService extends DbService
         return $this->_db->get('tag')->where('is_deleted', 0)->count();
     }
 
+    // public function getTagsByObjects(array $objects): array
+    // {
+    //     if (empty($objects)) {
+    //         return [];
+    //     }
+
+    //     $query = $this->_db->get('tag')->leftJoin('tag_assign on tag.id = tag_assign.tag_id')
+    //             ->where('object_class', get_class($object))->and('object_id', $object->id)
+    //             ->and('tag.is_deleted', 0)->and('tag_assign.is_deleted', 0)->fetchAll();
+
+    //     return $this->getObjectsFromRows('Tag', $query);
+    // }
 
     /**
      * Returns tags linked to an object
      *
-     * @param type $object_id
-     * @param type $class
-     * @return Array<Tag>
+     * @param DbObject $object
+     * @return array<Tag>
      */
-    public function getTagsByObject($object)
+    public function getTagsByObject(DbObject $object)
     {
-        if (!empty($object->id) && $object instanceof DbObject) {
+        if (!empty($object->id)) {
             $query = $this->_db->get('tag')->leftJoin('tag_assign on tag.id = tag_assign.tag_id')
                 ->where('object_class', get_class($object))->and('object_id', $object->id)
                 ->and('tag.is_deleted', 0)->and('tag_assign.is_deleted', 0)->fetchAll();
 
             return $this->getObjectsFromRows('Tag', $query);
         }
-        return null;
+        return [];
     }
 
-    public function objectHasTag(mixed $object, string $tag): bool
+    public function objectHasTag(DbObject $object, string $tag): bool
     {
         $query = $this->_db->get('tag')->leftJoin('tag_assign on tag.id = tag_assign.tag_id')
             ->where('object_class', get_class($object))->and('object_id', $object->id)
@@ -83,7 +94,7 @@ class TagService extends DbService
      * Returns all tags associated with a given class
      *
      * @param String $object_class
-     * @return Array<Tag>
+     * @return array<Tag>
      */
     public function getTagsByObjectClass($object_class)
     {
@@ -98,6 +109,15 @@ class TagService extends DbService
         //Loads a list of all tags that were ever created
 
         return !!$returnObjects ? $this->getObjects('Tag', ['is_deleted' => 0]) : $this->_db->get('tag')->where('is_deleted', 0)->orderBy('tag ASC')->fetchAll();
+    }
+
+    public function getSuggestedTags(DbObject $object): array
+    {
+        $suggested_tags = array_filter($this->w->callHook('tag', 'suggested_tags_' . get_class($object), $object) ?? []);
+        if (!empty($suggested_tags)) {
+            return array_merge(...$suggested_tags);
+        }
+        return $this->getTagsByObjectClass(get_class($object)) ?? [];
     }
 
     public function navigation(Web $w, $title = null, $nav = null)

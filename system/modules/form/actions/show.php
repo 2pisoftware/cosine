@@ -7,14 +7,17 @@ function show_GET(Web $w)
         $w->error("Form not found", "/form");
     }
     
-    CmfiveScriptComponentRegister::registerComponent("editField", new CmfiveScriptComponent("/system/templates/base/dist/editField.js", ["weight" => "200", "type" => "module"]));
+    $form = FormService::getInstance($w)->getForm(intval($form_id));
 
-    $_form_object = FormService::getInstance($w)->getForm($form_id);
+    if (empty($form->id)) {
+        $w->error('Form not found', '/form');
+    }
 
-    $w->ctx("title", "Form: " . $_form_object->printSearchTitle());
-    $w->ctx("form", $_form_object);
-    $w->ctx("fields", $_form_object->getFields());
-    $events = $_form_object->getFormEvents();
+    $w->ctx("title", "Form: " . $form->printSearchTitle());
+    $w->ctx("form", $form);
+    $w->ctx("preview", HtmlBootstrap5::multiColForm(FormService::getInstance($w)->buildPreviewForm($form), "/form/show/" . $form->id . "?preview=1"));
+
+    $events = $form->getFormEvents();
     $processors = [];
     if (!empty($events)) {
         //prepare events table
@@ -31,7 +34,7 @@ function show_GET(Web $w)
                 str_replace(',', ',<br>', $event->settings),
                 HtmlBootstrap5::buttonGroup(
                     HtmlBootstrap5::box(
-                        href: '/form-event/edit/' . $event->id . '?form_id=' . $_form_object->id,
+                        href: '/form-event/edit/' . $event->id . '?form_id=' . $form->id,
                         title: 'Edit',
                         class: 'btn btn-sm btn-secondary',
                         button: true,
@@ -43,7 +46,7 @@ function show_GET(Web $w)
                         class: 'btn btn-sm btn-danger',
                     ) .
                     HtmlBootstrap5::box(
-                        href: '/form-event/settings/' . $event->id . '?form_id=' . $_form_object->id,
+                        href: '/form-event/settings/' . $event->id . '?form_id=' . $form->id,
                         title: 'Edit Settings',
                         class: 'btn btn-sm btn-info',
                         button: true,

@@ -26,7 +26,7 @@ function edit_GET(Web $w)
 
     $w->out(HtmlBootstrap5::multiColForm(
         $instance->getEditForm($form),
-        '/form-instance/edit/' . $instance->id . "?form_id=" . $form_id . "&redirect_url=" . $redirect_url . "&object_class=" . $object_class . "&object_id=" . $object_id
+        '/form-instance/edit/' . $instance->id . "?form_id=" . $form_id . "&object_class=" . $object_class . "&object_id=" . $object_id . "&redirect_url=" . urlencode($redirect_url)
     ));
 }
 
@@ -49,7 +49,7 @@ function edit_POST(Web $w)
         unset($_POST[CSRF::getTokenID()]);
     }
 
-    $form_instance = FormService::getInstance($w)->saveForm($form_id, $_POST, $_FILES, $p['id'], $object_class, $object_id);
+    $form_instance = FormService::getInstance($w)->saveFormInstance($form_id, $_POST, $_FILES, $p['id'], $object_class, $object_id);
 
     if (empty($p["id"])) {
         $w->callHook("form", "after_create_form", $form_instance);
@@ -57,5 +57,5 @@ function edit_POST(Web $w)
 
     $form = $form_instance->getForm();
 
-    $w->msg($form->title . (!empty($p['id']) ? " updated" : " created"), $redirect_url . "#" . StringSanitiser::stripNonAlphaNumeric($form->title));
+    $w->msg($form->title . (!empty($p['id']) ? " updated" : " created"), $redirect_url);
 }

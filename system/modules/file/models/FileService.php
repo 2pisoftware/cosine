@@ -713,7 +713,7 @@ class FileService extends DbService
      * @param mixed $type_code
      * @param mixed $content_type
      *
-     * @return int Attachment ID
+     * @return ?int Attachment ID
      */
     public function saveFileContent($object, $content, $name = null, $type_code = null, $content_type = null, $description = null, $filter_types = [])
     {

@@ -47,10 +47,12 @@ if (!empty($owner)) {
 </div>
 
 <?php if ($attachment->isImage()) : ?>
-    <img
-        class="img-fluid"
-        data-caption="<?php echo $attachment->title; ?>"
-        src="<?php echo $attachment->getThumbnailUrl(); ?>" />
+    <div>
+        <img
+            class="w-auto mw-100 h-auto"
+            data-caption="<?php echo $attachment->title; ?>"
+            src="<?php echo $attachment->getViewUrl(); ?>" />
+    </div>
 <?php elseif ($attachment->isDocument()) :
     echo $attachment->getDocumentEmbedHtml();
 else : ?>

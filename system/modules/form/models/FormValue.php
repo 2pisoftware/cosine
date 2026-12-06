@@ -81,6 +81,12 @@ class FormValue extends DbObject
     {
         $field = $this->getFormField();
         $row = $field->getFormRow();
+
+        if ($row instanceof \Html\Form\FormElement) {
+            $row->value = $this->value;
+            return $row;
+        }
+
         $value = null;
 
         switch ($field->type) {

@@ -6,7 +6,8 @@ Config::set('form', [
     'path' => 'system/modules',
     'hooks' => [
         'core_template',
-        'core_dbobject'
+        'core_dbobject',
+        'tag'
     ],
     'interfaces' => [
         'FormStandardInterface',
@@ -20,5 +21,5 @@ Config::set('form', [
     ],
     'form_event_processors' => [
         'EmailNotificationEventProcessor'
-    ]
+    ],
 ]);

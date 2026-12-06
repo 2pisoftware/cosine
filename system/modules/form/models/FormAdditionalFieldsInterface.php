@@ -8,7 +8,8 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
         ["Attachment", "attachment"],
         ["Subform", "subform"],
         ["Yes/No", 'boolean'],
-        ["Multiple Value", "multivalue"]
+        ["Multiple Value", "multivalue"],
+        ["Tag", 'tag'],
     ];
 
     /**
@@ -26,6 +27,7 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
             case "attachment":
                 return "file";
             case "subform":
+            case "tag":
                 return "hidden";
             case "boolean":
                 return "checkbox";
@@ -63,6 +65,7 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
                 return VueComponentRegister::getComponent('metadata-subform');
             case "multivalue":
                 return [['Delimiter', 'text', 'delimiter']];
+            case "tag":
             default:
                 return null;
         }
@@ -92,16 +95,14 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
                 $attachments = FileService::getInstance($w)->getAttachments($form_value);
                 if (!empty($attachments)) {
                     foreach ($attachments as $attachment) {
-                        $output .= (new \Html\a())->href($attachment->getViewUrl())->text('View ' . $attachment->title)->target('_blank')->setClass('block-link abbreviated-link')->setTitle($attachment->title);
+                        $output .= (new \Html\a())->href($attachment->getViewUrl())->text('View ' . $attachment->title)->target('_blank')->setClass('block-link abbreviated-link')->setTitle($attachment->title)->__tostring();
                     }
                 }
 
                 return $output;
             case "subform":
-                return HtmlBootstrap5::box('/form-field/manage_subform/' . $form_value->id . '?display_only=1', 'View ' . $field->name, true, false, null, null, null, null, 'block-link') .
-                    HtmlBootstrap5::b('/form-field/manage_subform/' . $form_value->id, 'Manage ' . $field->name, null, null, true);
-
-                break;
+                return HtmlBootstrap5::box(href: '/form-field/manage_subform/' . $form_value->id . '?display_only=1', title: 'View ' . $field->name, button: true, class: 'btn btn-sm btn-primary') .
+                    HtmlBootstrap5::b(href: '/form-field/manage_subform/' . $form_value->id, title: 'Manage ' . $field->name, newtab: true, class: 'btn btn-sm btn-info');
             case "boolean":
                 return $form_value->value == 1 ? "Yes" : ($form_value->value !== null ? "No" : "");
             case "multivalue":
@@ -116,11 +117,11 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
                 }
 
                 return str_replace($delimiter, '<br/>', $form_value->value);
+            case "tag":
+                return $w->partial('listTags', ['object' => $form_value->getFormInstance(), 'show_all_tags' => false], 'tag');
             default:
-                return $form_value->value;
+                return StringSanitiser::sanitise($form_value->value);
         }
-
-        return $form_value->value;
     }
 
     /**
@@ -166,7 +167,5 @@ class FormAdditionalFieldsInterface extends FormFieldInterface
             default:
                 return $form_value->value;
         }
-
-        return $form_value->value;
     }
 }

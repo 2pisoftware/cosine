@@ -92,6 +92,42 @@ class FormService extends DbService
     }
 
     /**
+     * Build the multiColForm() structure for previewing a form. Each subform field
+     * adds a section showing its linked form's fields, nested subforms included.
+     *
+     * @param Form $form
+     * @param array $visited_form_ids ids of forms already shown, to stop subform cycles
+     * @return array
+     */
+    public function buildPreviewForm(Form $form, array $visited_form_ids = [])
+    {
+        $visited_form_ids[] = $form->id;
+        $sections = $this->buildForm(new FormInstance($this->w), $form);
+
+        foreach ($form->getFields() ?: [] as $field) {
+            if ($field->type !== 'subform') {
+                continue;
+            }
+
+            $metadata = $field->findMetadataByKey('associated_form');
+            if (empty($metadata->meta_value) || in_array($metadata->meta_value, $visited_form_ids)) {
+                continue;
+            }
+
+            $subform = $this->getForm($metadata->meta_value);
+            if (empty($subform->id)) {
+                continue;
+            }
+
+            foreach ($this->buildPreviewForm($subform, $visited_form_ids) as $title => $rows) {
+                $sections[StringSanitiser::sanitise($field->name) . ' (subform): ' . $title] = $rows;
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
      * get form mappings for form id.
      *
      * @return array
@@ -212,9 +248,14 @@ class FormService extends DbService
      *
      * @return FormInstance[]
      */
-    public function getFormInstancesForFormAndObject($form, $object, $page = null, $pagesize = null)
+    public function getFormInstancesForFormAndObject(Form $form, DbObject $object, $page = null, $pagesize = null)
     {
-        return $this->getObjects("FormInstance", ["form_id" => $form->id, "object_class" => get_class($object), "object_id" => $object->id, "is_deleted" => 0], false, true, null, $page, $pagesize);
+        return $this->getObjects("FormInstance", [
+            "form_id" => $form->id,
+            "object_class" => get_class($object),
+            "object_id" => $object->id,
+            "is_deleted" => 0
+        ], false, true, null, $page, $pagesize);
     }
 
     /**
@@ -226,8 +267,10 @@ class FormService extends DbService
      */
     public function countFormInstancesForFormAndObject($form, $object)
     {
-        return $this->w->db->get('form_instance')->where("form_id", $form->id)
-            ->where("object_class", get_class($object))->where("object_id", $object->id)
+        return $this->w->db->get('form_instance')
+            ->where("form_id", $form->id)
+            ->where("object_class", get_class($object))
+            ->where("object_id", $object->id)
             ->where("is_deleted", 0)->count();
     }
 
@@ -480,10 +523,18 @@ class FormService extends DbService
     }
 
     /**
+     * @deprecated use saveFormInstance
+     */
+    public function saveForm($form_id, $field_values, $file_values, $form_instance_id = null, $object_class = null, $object_id = null)
+    {
+        return $this->saveFormInstance($form_id, $field_values, $file_values, $form_instance_id, $object_class, $object_id);
+    }
+
+    /**
      * Saves a form and returns the instance
      * @return FormInstance
      */
-    public function saveForm($form_id, $field_values, $file_values, $form_instance_id = null, $object_class = null, $object_id = null)
+    public function saveFormInstance($form_id, $field_values, $file_values, $form_instance_id = null, $object_class = null, $object_id = null)
     {
         $instance = null;
         $form = null;
@@ -496,6 +547,7 @@ class FormService extends DbService
             $instance->form_id = $form_id;
         }
 
+        // @todo: why are we setting the object details _every time_
         $instance->object_class = $object_class;
         $instance->object_id = $object_id;
         $instance->insertOrUpdate();
@@ -582,6 +634,19 @@ class FormService extends DbService
         }
     }
 
+    public function getTagsForForm(Form $form): array
+    {
+        $rows = $this->w->db->get('tag')
+            ->select()->select('DISTINCT tag.*')
+            ->innerJoin('tag_assign ON tag_assign.tag_id = tag.id')
+            ->innerJoin('form_instance ON form_instance.id = tag_assign.object_id')
+            ->where('tag_assign.object_class', 'FormInstance')
+            ->and('form_instance.form_id', $form->id)
+            ->and('tag.is_deleted', 0)->and('tag_assign.is_deleted', 0)->and('form_instance.is_deleted', 0)
+            ->orderBy('tag.tag ASC')->fetchAll();
+
+        return $this->getObjectsFromRows('Tag', $rows) ?? [];
+    }
 
     /**
      * Submenu navigation for Forms

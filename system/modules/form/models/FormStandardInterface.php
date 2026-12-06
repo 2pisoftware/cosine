@@ -66,7 +66,6 @@ class FormStandardInterface extends FormFieldInterface
         if ($type == "autocomplete" || $type == "select") {
             if (!empty($metadata['object_type'])) {
                 try {
-                    $service = new DbService($w);
                     $filter = '';
                     // eg {"login like ?": "%e%"}
                     if (!empty($metadata['object_filter'])) {
@@ -79,7 +78,7 @@ class FormStandardInterface extends FormFieldInterface
                             $filter = $metadata['object_filter'];
                         }
                     }
-                    $options = $service->getObjects($metadata['object_type'], $filter);
+                    $options = FormService::getInstance($w)->getObjects($metadata['object_type'], $filter);
                 } catch (Throwable $e) {
                     //silently fail no options
                 }
@@ -118,7 +117,6 @@ class FormStandardInterface extends FormFieldInterface
                 return [["Object", "text", "object_type"], ["Filter", "text", "object_filter"], ["Options", "text", "options"]];
             case "select":
                 return VueComponentRegister::getComponent('metadata-select');
-                // return [["Object", "text", "object_type"],["Filter", "text", "object_filter"],["Options", "text", "options"]];
             default:
                 return null;
         }
@@ -137,7 +135,7 @@ class FormStandardInterface extends FormFieldInterface
         $field = $form_value->getFormField();
 
         if (!static::doesRespondTo($field->type)) {
-            return $form_value->value;
+            return StringSanitiser::sanitise($form_value->value);
         }
 
         // Alter value based on type
@@ -153,74 +151,73 @@ class FormStandardInterface extends FormFieldInterface
             case "select":
                 return static::modifyAutocompleteForDisplay($form_value->value, $metadata, $w);
             case "date":
-                return !empty($form_value->value) ? formatDate($form_value->value, "d/m/Y") : $form_value->value;
+                return !empty($form_value->value) ? formatDate($form_value->value, "d/m/Y") : null;
             case "datetime":
-                return !empty($form_value->value) ? formatDateTime($form_value->value, "d/m/Y H:i:s") : $form_value->value;
+                return !empty($form_value->value) ? formatDateTime($form_value->value, "d/m/Y H:i:s") : null;
             case "time":
-                return !empty($form_value->value) ? formatTime($form_value->value) : $form_value->value;
+                return !empty($form_value->value) ? formatTime($form_value->value) : null;
             default:
-                return $form_value->value;
+                return StringSanitiser::sanitise($form_value->value);
         }
     }
 
     public static function modifyAutocompleteForDisplay($value, $metadataObjects, $w)
     {
-        if (is_array($metadataObjects)) {
-            $metadata = [];
-            foreach ($metadataObjects as $meta) {
-                $metadata[$meta->meta_key] = $meta->meta_value;
-            }
-            // DB LOOKUP
-            if (!empty($metadata['object_type'])) {
+        if (!is_array($metadataObjects)) {
+            return;
+        }
+        $metadata = [];
+        foreach ($metadataObjects as $meta) {
+            $metadata[$meta->meta_key] = $meta->meta_value;
+        }
+        // DB LOOKUP
+        if (empty($metadata['object_type'])) {
+            return;
+        }
+        try {
+            $filter = '';
+
+            // eg {"login like ?": "%e%"}
+            if (!empty($metadata['object_filter'])) {
                 try {
-                    $filter = '';
-
-                    // eg {"login like ?": "%e%"}
-                    if (!empty($metadata['object_filter'])) {
-                        try {
-                            $filter = json_decode($metadata['object_filter'], true);
-                        } catch (Exception $e) {
-                            // silent fallback to following test
-                            //echo $e->getMessage();
-                        }
-                        if (!is_array($filter)) {
-                            $filter = $metadata['object_filter'];
-                        }
-                    }
-
-                    // Check if defined class exists and extends DbObject
-                    if (!class_exists($metadata['object_type']) || !is_subclass_of($metadata['object_type'], 'DbObject')) {
-                        return null;
-                    }
-                    $options = FormService::getInstance($w)->getObjects($metadata['object_type'], $filter);
-                    foreach ($options as $option) {
-                        if ($option->id == $value) {
-                            return $option->getSelectOptionTitle();
-                        }
-                    }
+                    $filter = json_decode($metadata['object_filter'], true);
                 } catch (Exception $e) {
-                    //silently fail no options
+                    // silent fallback to following test
                     //echo $e->getMessage();
                 }
-                // CSV OPTIONS
-            } elseif (!empty($metadata['options'])) {
-                $options = explode(",", $metadata['options']);
-                foreach ($options as $k => $option) {
-                    if ($k + 1 == $value) {
-                        return $option;
-                    }
+                if (!is_array($filter)) {
+                    $filter = $metadata['object_filter'];
                 }
-            } elseif (!empty($metadata['user_rows'])) {
-                foreach ($metadata['user_rows'] as $user_row) {
-                    if ($value == $user_row['key']) {
-                        return $user_row['value'];
-                    }
-                }
-            } else {
-                // missing metadata no object_type OR options
             }
-        } else {
-            // missing metadata
+
+            // Check if defined class exists and extends DbObject
+            if (!class_exists($metadata['object_type']) || !is_subclass_of($metadata['object_type'], 'DbObject')) {
+                return null;
+            }
+            $options = FormService::getInstance($w)->getObjects($metadata['object_type'], $filter);
+            foreach ($options as $option) {
+                if ($option->id == $value) {
+                    return $option->getSelectOptionTitle();
+                }
+            }
+        } catch (Exception $e) {
+            //silently fail no options
+            //echo $e->getMessage();
+        }
+        // CSV OPTIONS
+        if (!empty($metadata['options'])) {
+            $options = explode(",", $metadata['options']);
+            foreach ($options as $k => $option) {
+                if ($k + 1 == $value) {
+                    return $option;
+                }
+            }
+        } elseif (!empty($metadata['user_rows'])) {
+            foreach ($metadata['user_rows'] as $user_row) {
+                if ($value == $user_row['key']) {
+                    return $user_row['value'];
+                }
+            }
         }
     }
 
@@ -266,5 +263,8 @@ class FormStandardInterface extends FormFieldInterface
             default:
                 return $form_value->value;
         }
+
+        // We shouldn't ever get here but it's technically possible in the Select switch
+        return null;
     }
 }
