@@ -1,21 +1,22 @@
-import { browserSupportsWebAuthn, startAuthentication } from '~/@simplewebauthn/browser';
+import { browserSupportsWebAuthn, browserSupportsWebAuthnAutofill, startAuthentication } from '~/@simplewebauthn/browser';
 
 const btn = document.getElementById("passkey_login") as HTMLButtonElement;
 
 if (browserSupportsWebAuthn()) {
 	btn.addEventListener("click", () => loginPasskey());
+	browserSupportsWebAuthnAutofill().then(supported => supported && loginPasskey(true));
 }
 else {
 	btn.setAttribute("disabled", "disabled");
 	btn.style.display = "none";
 }
 
-const loginPasskey = async () => {
+const loginPasskey = async (useBrowserAutofill = false) => {
 	const authOptions = await fetch("/auth-webauthn/ajax_init_login", {
 		method: "POST",
 	}).then(x => x.json())
 
-	const asseResp = await startAuthentication({ optionsJSON: authOptions });
+	const asseResp = await startAuthentication({ optionsJSON: authOptions, useBrowserAutofill });
 
 	const loginResp = await fetch("/auth-webauthn/ajax_login", {
 		method: "POST",

@@ -25,6 +25,7 @@
             "placeholder" => Config::get('auth.login_label', 'Login'),
             "required" => true,
             "class" => "form-control-lg form-control",
+            "autocomplete" => "username webauthn",
         ]));
         ?>
 
@@ -37,7 +38,8 @@
             "placeholder" => "Your password",
             "required" => true,
             "class" => "form-control-lg form-control",
-            "type" => "password"
+            "type" => "password",
+            "autocomplete" => "current-password",
         ]));
         ?>
 
