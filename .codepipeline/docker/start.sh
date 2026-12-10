@@ -38,3 +38,15 @@ if [ $? -ne 0 ]; then
     echo "Failed to run setup.sh"
     exit 1
 fi
+
+# Wait for setup to finish
+while supervisorctl status cmfive-setup | grep -qE "STARTING|RUNNING"; do sleep 5; done
+
+# Check if setup was successful
+if [ -f /home/cmfive/.cmfive-installed ]; then
+    # Start crond
+    echo "Starting crond"
+    supervisorctl start crond
+else
+    echo "Not starting other services due to setup failure"
+fi

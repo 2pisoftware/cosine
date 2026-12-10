@@ -21,7 +21,12 @@ class SessionManager extends DbService implements SessionHandlerInterface
 
     public function read(string $id): string|false
     {
-        return $this->_db->get($this->tableName)->where("session_id", $id)->fetchElement("session_data") ?? '';
+        // If a session has been idle for longer than the lifetime, it should be considered expired
+        $lifetime = (int) ini_get('session.gc_maxlifetime');
+        return $this->_db->get($this->tableName)
+            ->where("session_id", $id)
+            ->where("expires >= ?", time() - $lifetime)
+            ->fetchElement("session_data") ?? '';
     }
 
     public function write(string $id, string $data): bool
