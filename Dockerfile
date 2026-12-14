@@ -112,6 +112,7 @@ RUN openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
 
 # Copy configuration files
 COPY /.codepipeline/docker/configs/supervisord/supervisord.conf /etc/supervisord.conf
+COPY /.codepipeline/docker/configs/cron/cmfive /etc/crontabs/cmfive
 COPY /.codepipeline/docker/configs/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY /.codepipeline/docker/configs/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY /.codepipeline/docker/configs/fpm/ /etc/php/

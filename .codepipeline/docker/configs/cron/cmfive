@@ -1,0 +1,2 @@
+# Cleanup tasks
+*/15 * * * * cd /var/www/html && php cmfive.php cleanup all

@@ -155,13 +155,15 @@ $cmdMaker = [
             'request' => "sessions",
             'message' => "Cleaning up PHP user sessions (garbage collection)",
             'function' => "cleanupSessions",
-            'args' => false
+            'args' => false,
+            'quiet' => true
         ],
         [
             'request' => "all",
             'message' => "Running all cleanup tasks",
             'function' => "cleanup",
-            'args' => false
+            'args' => false,
+            'quiet' => true
         ]
     ],
     'cmfive' => [
@@ -179,7 +181,10 @@ if ($argc >= 3) {
     foreach ($cmdMaker as $command => $does) {
         foreach ($does as $doing) {
             if (($argv[1] == $command) && ($argv[2] == $doing['request'])) {
-                echo $command . " - " . $doing['message'] . "...\n\n";
+                // Display the command message unless the 'quiet' flag is set
+                if (empty($doing['quiet'])) {
+                    echo $command . " - " . $doing['message'] . "...\n\n";
+                }
                 if ($doing['args']) {
                     $shft = $argv;
                     array_shift($shft);
@@ -311,7 +316,7 @@ function synopsis()
     echo "\n";
 }
 
-function stepOneYieldsWeb()
+function stepOneYieldsWeb(bool $verbose = true)
 {
     // so we can find modules & some CM5 functions...
     $webFind = "system/web.php";
@@ -319,7 +324,7 @@ function stepOneYieldsWeb()
         if (!class_exists('Web')) {
             require($webFind);
         }
-        refreshComposerAvailability();
+        refreshComposerAvailability($verbose);
         return true;
     }
     echo "\nOrder of steps is important - can't find CORE INSTALL";
@@ -328,7 +333,7 @@ function stepOneYieldsWeb()
     return false;
 }
 
-function refreshComposerAvailability()
+function refreshComposerAvailability(bool $verbose = true)
 {
     // in case Composer has pulled new packages
     // after the autoloader already went up from Web
@@ -347,7 +352,9 @@ function refreshComposerAvailability()
                 // at least the db classes needed for web
                 $composerLoader::getLoader()->setPsr4($namespace, $path);
             }
-            echo "\nFlicked Composer switch: " . $class . "\n";
+            if ($verbose) {
+                echo "\nFlicked Composer switch: " . $class . "\n";
+            }
         }
     }
 }
@@ -484,13 +491,12 @@ function revertMigrationBatch()
 function cleanup()
 {
     // Runs every cleanup task. Add new tasks here as they are created.
-    echo "[sessions] Cleaning up PHP user sessions (garbage collection)\n";
     cleanupSessions();
 }
 
 function cleanupSessions()
 {
-    if (!stepOneYieldsWeb()) {
+    if (!stepOneYieldsWeb(false)) {
         return false;
     }
     $w = new Web();
@@ -507,11 +513,13 @@ function cleanupSessions()
             }
 
             $removed = SessionManager::getInstance($w)->gc((int) $lifetime);
-            echo "Removed $removed expired sessions\n";
+            if ($removed > 0) {
+                echo "Removed $removed expired sessions\n";
+            }
         }
     } catch (Exception $e) {
         LogService::getInstance($w)->setLogger("CORE")->error("Error removing expired sessions: " . $e->getMessage());
-        echo $e->getMessage() . "\n";
+        echo "Error removing expired sessions: " . $e->getMessage() . "\n";
     }
 }
 
