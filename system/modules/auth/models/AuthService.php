@@ -350,15 +350,20 @@ class AuthService extends DbService
 
         if (empty($this->user()) && (Config::get('system.use_api') === true) && !empty($_SERVER['HTTP_AUTHORIZATION'])) {
             $speculativeToken = TokensService::getInstance($this->w)->getTokenFromAuthorisationHeader($_SERVER['HTTP_AUTHORIZATION']);
+            $safeViewableToken = "";
+            for ($i = 0; $i < strlen($speculativeToken); $i++) {
+                $safeViewableToken[$i] = ($i % 3) ? "X" : $speculativeToken[$i];
+            }
+
             if (!empty($speculativeToken)) {
                 // call for a module to assert the token is valid
                 $hook_results = $this->w->callHook("auth", "get_auth_token_validation", $speculativeToken);
             }
-
-            // if the token is invalid( jwt fails checks, len == 0 or somesuch) then we stop and don't continue
+            
+            // if the token is invalid (jwt fails checks, len == 0 or somesuch) then we stop and don't continue
             if (empty($speculativeToken) || empty($hook_results)) {
-                LogService::getInstance($this->w)->error("Key invalid: '" . ($_SERVER['HTTP_AUTHORIZATION'] ?? "!NONE!") . "' was provided");
-                ApiOutputService::getInstance($this->w)->apiRefuseMessage($path, "Token not valid");
+                LogService::getInstance($this->w)->error("Key invalid: '" . ($safeViewableToken ?: "!NONE!") . "' was provided");
+                ApiOutputService::getInstance($this->w)->apiRefuseMessage($path . ":[" . $safeViewableToken . "]", "Token not valid");
                 self::$_cache[$key] = false;
                 return false;
             }
@@ -370,7 +375,8 @@ class AuthService extends DbService
                     LogService::getInstance($this->w)->info('Handler ' . $module . ' did not provide Auth');
                 }
             }
-            ApiOutputService::getInstance($this->w)->apiRefuseMessage($path . ":[" . $speculativeToken . "]", "Token not authenticated");
+
+            ApiOutputService::getInstance($this->w)->apiRefuseMessage($path . ":[" . $safeViewableToken . "]", "Token not authenticated");
             self::$_cache[$key] = false;
             return false;
         }
