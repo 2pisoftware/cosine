@@ -12,7 +12,7 @@
 # NOTE: See the .dockerignore file to see what is excluded from the image.
 
 # Define the Alpine version to use
-ARG ALPINE_VERSION=3.24.4
+ARG ALPINE_VERSION=3.25.1
 
 # ==========================================================================
 # STAGE 1: Build the theme
